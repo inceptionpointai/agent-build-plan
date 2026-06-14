@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Publishing Agent — Production Plan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface-2: #1a1a25;
+            --border: #2a2a3a;
+            --text: #e8e8f0;
+            --text-dim: #8888aa;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --gradient-1: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --gradient-2: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Password Gate */
+        #password-gate {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg);
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #password-gate.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .gate-container {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .gate-logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .gate-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .gate-subtitle {
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .gate-input-wrapper {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .gate-input {
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            width: 220px;
+            transition: border-color 0.2s;
+        }
+
+        .gate-input:focus {
+            border-color: var(--accent);
+        }
+
+        .gate-input.error {
+            border-color: #ef4444;
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .gate-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            background: var(--gradient-1);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .gate-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        /* Main Content */
+        #main-content {
+            display: none;
+        }
+
+        #main-content.visible {
+            display: block;
+        }
+
+        /* Header */
+        .hero {
+            padding: 6rem 2rem 4rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 60%);
+            opacity: 0.4;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            position: relative;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Sections */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        section {
+            padding: 4rem 0;
+        }
+
+        .section-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent);
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            margin-top: 2rem;
+        }
+
+        p {
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.75rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .card-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin: 0;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            background: var(--surface-2);
+        }
+
+        th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-dim);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 0.9rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dim);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--surface);
+        }
+
+        .cost-highlight {
+            color: var(--success);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Pipeline Diagram */
+        .pipeline-diagram {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            overflow-x: auto;
+            white-space: pre;
+            color: var(--text-dim);
+            line-height: 1.8;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            margin: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0.4rem;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg);
+        }
+
+        .timeline-item h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-item p {
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        .timeline-week {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 0.25rem;
+        }
+
+        /* Comparison */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.75rem;
+        }
+
+        .comparison-card.highlight {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, var(--surface) 0%, rgba(99, 102, 241, 0.05) 100%);
+        }
+
+        .comparison-card h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comparison-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .comparison-card li {
+            padding: 0.4rem 0;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Checklist */
+        .checklist {
+            list-style: none;
+            padding: 0;
+            margin: 1.5rem 0;
+        }
+
+        .checklist li {
+            padding: 0.6rem 0;
+            padding-left: 1.75rem;
+            position: relative;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .checklist li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: 700;
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 2rem;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            margin-top: 4rem;
+        }
+
+        footer p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 3rem 0;
+        }
+
+        /* Risk table colors */
+        .risk-tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .risk-tag.mitigated {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        /* Tier cards */
+        .tier-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        @media (max-width: 768px) {
+            .tier-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tier-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .tier-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .tier-card.recommended {
+            border-color: var(--accent);
+            position: relative;
+        }
+
+        .tier-card.recommended::after {
+            content: 'RECOMMENDED';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gradient-1);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem 0.75rem;
+            border-radius: 50px;
+            letter-spacing: 0.05em;
+        }
+
+        .tier-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .tier-price {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 0.25rem;
+        }
+
+        .tier-period {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 1.25rem;
+        }
+
+        .tier-features {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+        }
+
+        .tier-features li {
+            padding: 0.4rem 0;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            padding-left: 1.25rem;
+            position: relative;
+        }
+
+        .tier-features li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        /* Quote */
+        blockquote {
+            border-left: 3px solid var(--accent);
+            padding-left: 1.5rem;
+            margin: 2rem 0;
+            font-style: italic;
+            color: var(--text-dim);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Password Gate -->
+<div id="password-gate">
+    <div class="gate-container">
+        <div class="gate-logo">🔒</div>
+        <div class="gate-title">Confidential Document</div>
+        <div class="gate-subtitle">Enter password to access this plan</div>
+        <div class="gate-input-wrapper">
+            <input type="password" id="gate-password" class="gate-input" placeholder="Password" autocomplete="off" autofocus>
+            <button class="gate-btn" onclick="checkPassword()">Enter</button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div id="main-content">
+
+    <div class="hero">
+        <span class="hero-badge">An Inception Point AI Production Plan</span>
+        <h1>AI Publishing Agent</h1>
+        <p>Full-time autonomous content production across all platforms. From concept to daily publishing in 6–8 weeks.</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-value">15+</div>
+                <div class="stat-label">Content pieces / day</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">90%</div>
+                <div class="stat-label">Cost savings vs. human team</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">24/7</div>
+                <div class="stat-label">Automated production</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">6–8 wks</div>
+                <div class="stat-label">Concept to production</div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- What It Is -->
+        <section>
+            <div class="section-number">01 — OVERVIEW</div>
+            <h2>What Is an AI Publishing Agent?</h2>
+            <p>A fully autonomous content operation built around a distinct AI personality. It researches, writes, narrates, and publishes daily content across podcast, blog, video, and social platforms — without human intervention once launched.</p>
+
+            <h3>Daily Output</h3>
+            <ul class="checklist">
+                <li>5–15 podcast episodes (full audio production)</li>
+                <li>1–3 blog posts (SEO-optimized, long-form)</li>
+                <li>5–15 social media posts (text + custom graphics)</li>
+                <li>1–5 short-form videos (optional — YouTube Shorts, TikTok, Reels)</li>
+                <li>Platform-native engagement (threads, stories, carousels)</li>
+            </ul>
+
+            <h3>What Makes It Work</h3>
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">🎭</div>
+                    <h4>Distinct Character</h4>
+                    <p>A fully defined personality with voice, opinions, backstory, and guardrails. Audiences connect with the character.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔊</div>
+                    <h4>Custom AI Voice</h4>
+                    <p>A unique TTS voice trained for the character. Consistent, recognizable, and production-quality.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⚙️</div>
+                    <h4>Automated Pipeline</h4>
+                    <p>Research → Script → Voice → Publish. Runs daily without human intervention. Self-healing on failures.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📡</div>
+                    <h4>Multi-Platform</h4>
+                    <p>One source feeds every platform. Podcast, blog, YouTube, Instagram, TikTok, X — all from a single production run.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Phases -->
+        <section>
+            <div class="section-number">02 — BUILD PHASES</div>
+            <h2>From Concept to Production</h2>
+            <p>Five phases take a character from idea to daily automated publishing. Total timeline: 6–8 weeks (compressible to 3–4 with dedicated resources).</p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-week">WEEKS 1–2</div>
+                    <h4>Phase 1 — Character Development</h4>
+                    <p>Full character bible, voice card, content niche selection, show formats, visual identity, ethical guardrails, and platform strategy.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">WEEK 2–3</div>
+                    <h4>Phase 2 — Voice Creation</h4>
+                    <p>Write reference scripts, generate samples, iterate on parameters, create custom voice clone, test across content types, lock Voice ID.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">WEEKS 3–5</div>
+                    <h4>Phase 3 — Pipeline Development</h4>
+                    <p>Build the automated engine: research ingestion, LLM script generation, TTS conversion, audio assembly, image generation, multi-platform publishing.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">WEEK 5–6</div>
+                    <h4>Phase 4 — Platform Setup</h4>
+                    <p>Create accounts across all platforms, configure podcast distribution (25+ directories), set up blog, establish social presence.</p>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-week">WEEKS 6–8</div>
+                    <h4>Phase 5 — Launch & Iteration</h4>
+                    <p>Soft launch, voice tuning, pipeline hardening, full launch, platform optimization, audience feedback integration.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Pipeline Architecture -->
+        <section>
+            <div class="section-number">03 — ARCHITECTURE</div>
+            <h2>Production Pipeline</h2>
+            <p>The automated system that turns raw source material into finished, published content across all platforms — every single day.</p>
+
+            <div class="pipeline-diagram">
+┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│    RESEARCH      │────▶│    SCRIPTING      │────▶│      VOICE       │
+│  Web / APIs /    │     │  Claude / GPT-4o  │     │   Hume TTS API   │
+│  RSS / Scraping  │     │  (Custom Prompts) │     │  (Custom Voice)  │
+└─────────────────┘     └──────────────────┘     └────────┬────────┘
+                                                           │
+┌─────────────────┐     ┌──────────────────┐              ▼
+│    GRAPHICS      │     │    VIDEO (opt)    │     ┌─────────────────┐
+│  DALL-E / Flux   │     │   LTX / Kling    │     │    ASSEMBLY      │
+│  (Thumbnails)    │     │  (Short-form)    │     │  ffmpeg + intros │
+└────────┬────────┘     └────────┬─────────┘     └────────┬────────┘
+         │                       │                         │
+         └───────────────────────┴─────────────────────────┘
+                                 │
+                    ┌────────────▼────────────┐
+                    │       PUBLISHING         │
+                    │  Megaphone • Blog • YT   │
+                    │  IG • TikTok • X         │
+                    └─────────────────────────┘</div>
+
+            <h3>Pipeline Components</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Component</th><th>Function</th><th>Technology</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Research Engine</td><td>Fetch daily source material</td><td>Web scraping, APIs, RSS feeds</td></tr>
+                        <tr><td>Script Generator</td><td>Write episode scripts from research</td><td>Claude / GPT-4o API</td></tr>
+                        <tr><td>TTS Engine</td><td>Convert scripts to audio</td><td>Hume AI (custom voice)</td></tr>
+                        <tr><td>Audio Assembly</td><td>Add intros, outros, normalize</td><td>ffmpeg</td></tr>
+                        <tr><td>Image Generator</td><td>Thumbnails, social graphics</td><td>DALL-E / Flux</td></tr>
+                        <tr><td>Video Generator</td><td>Short-form video (optional)</td><td>LTX Video / Kling</td></tr>
+                        <tr><td>Publisher</td><td>Distribute to all platforms</td><td>Platform APIs</td></tr>
+                        <tr><td>Scheduler</td><td>Orchestrate daily runs</td><td>Cron / PM2 / Systemd</td></tr>
+                        <tr><td>Monitor</td><td>Track failures, alert on issues</td><td>Custom logging + alerts</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Niche Selection -->
+        <section>
+            <div class="section-number">04 — NICHE CRITERIA</div>
+            <h2>Choosing the Right Vertical</h2>
+            <p>The best niches for AI Publishing Agents share structural advantages that make automation viable and scalable.</p>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">♾️</div>
+                    <h4>Free, Unlimited Source Material</h4>
+                    <p>Public records, open data, published research, government filings — no licensing costs or rights issues.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📅</div>
+                    <h4>Daily New Content</h4>
+                    <p>The niche generates new material every day. No content drought risk.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🚀</div>
+                    <h4>SEO Timeliness</h4>
+                    <p>First-to-publish advantage. Speed creates an algorithmic moat.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔄</div>
+                    <h4>Content Multiplier</h4>
+                    <p>One source document feeds 5+ platform outputs. Maximum leverage from each piece of research.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🎯</div>
+                    <h4>Proven Audience Demand</h4>
+                    <p>Category has demonstrated listener/viewer hunger. Not a speculative bet.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⚖️</div>
+                    <h4>Legal Safety</h4>
+                    <p>No IP concerns. Source material is public, free, and legally unencumbered.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Cost Breakdown -->
+        <section>
+            <div class="section-number">05 — ECONOMICS</div>
+            <h2>Monthly Operating Costs</h2>
+            <p>Fully loaded monthly cost to run a daily publishing agent across all platforms.</p>
+
+            <h3>Core Infrastructure</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Category</th><th>Service</th><th>Monthly Cost</th><th>Notes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Script Generation</td><td>Claude / GPT-4o API</td><td class="cost-highlight">$100–$300</td><td>15–30 scripts/day</td></tr>
+                        <tr><td>Text-to-Speech</td><td>Hume AI Pro</td><td class="cost-highlight">$50–$200</td><td>~75–150 min audio/day</td></tr>
+                        <tr><td>Podcast Hosting</td><td>Megaphone FM</td><td class="cost-highlight">$99–$249</td><td>Professional distribution</td></tr>
+                        <tr><td>Server</td><td>AWS EC2 (t3.small)</td><td class="cost-highlight">$30–$60</td><td>Pipeline automation</td></tr>
+                        <tr><td>Image Generation</td><td>DALL-E / Flux</td><td class="cost-highlight">$20–$50</td><td>Thumbnails + social</td></tr>
+                        <tr><td>Storage</td><td>AWS S3</td><td class="cost-highlight">$10–$30</td><td>Audio/image files</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Optional Add-Ons</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Category</th><th>Service</th><th>Monthly Cost</th><th>Notes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Video Generation</td><td>LTX Video / Kling</td><td class="cost-highlight">$50–$200</td><td>YouTube + TikTok</td></tr>
+                        <tr><td>Social Scheduling</td><td>Buffer / Custom</td><td class="cost-highlight">$0–$50</td><td>Multi-platform posting</td></tr>
+                        <tr><td>Research APIs</td><td>Domain-specific</td><td class="cost-highlight">$0–$100</td><td>Niche-dependent</td></tr>
+                        <tr><td>Analytics</td><td>PostHog / Custom</td><td class="cost-highlight">$0–$50</td><td>Engagement tracking</td></tr>
+                        <tr><td>Monitoring</td><td>Custom alerts</td><td class="cost-highlight">$0–$30</td><td>Failure detection</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tier Cards -->
+            <h3>Operating Tiers</h3>
+            <div class="tier-grid">
+                <div class="tier-card">
+                    <div class="tier-name">Lean</div>
+                    <div class="tier-price">$400–$600</div>
+                    <div class="tier-period">per month</div>
+                    <ul class="tier-features">
+                        <li>Daily podcast episodes</li>
+                        <li>Auto-published blog</li>
+                        <li>25+ podcast directories</li>
+                        <li>Basic monitoring</li>
+                    </ul>
+                </div>
+                <div class="tier-card recommended">
+                    <div class="tier-name">Standard</div>
+                    <div class="tier-price">$600–$1,000</div>
+                    <div class="tier-period">per month</div>
+                    <ul class="tier-features">
+                        <li>Everything in Lean</li>
+                        <li>Instagram + X presence</li>
+                        <li>Custom graphics per episode</li>
+                        <li>Social engagement automation</li>
+                    </ul>
+                </div>
+                <div class="tier-card">
+                    <div class="tier-name">Full</div>
+                    <div class="tier-price">$1,000–$1,500</div>
+                    <div class="tier-period">per month</div>
+                    <ul class="tier-features">
+                        <li>Everything in Standard</li>
+                        <li>YouTube long-form + Shorts</li>
+                        <li>TikTok + Reels video</li>
+                        <li>Full analytics suite</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- One-Time Costs -->
+        <section>
+            <div class="section-number">06 — SETUP INVESTMENT</div>
+            <h2>One-Time Build Costs</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Item</th><th>Cost Range</th><th>Notes</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Character Bible & Strategy</td><td class="cost-highlight">$0–$5,000</td><td>Internal team or external consultant</td></tr>
+                        <tr><td>Pipeline Engineering</td><td class="cost-highlight">$5,000–$15,000</td><td>2–3 weeks of development</td></tr>
+                        <tr><td>Custom Voice Development</td><td class="cost-highlight">$0–$500</td><td>Included in most TTS plans</td></tr>
+                        <tr><td>Brand Assets</td><td class="cost-highlight">$0–$500</td><td>AI-generated or human designer</td></tr>
+                        <tr><td>Platform Setup</td><td class="cost-highlight">$50–$200</td><td>Domains, verification, accounts</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="stat-card" style="margin-top: 1.5rem; text-align: center;">
+                <div class="stat-value">$5K–$21K</div>
+                <div class="stat-label">Total one-time investment to production</div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Scaling -->
+        <section>
+            <div class="section-number">07 — SCALING</div>
+            <h2>Scaling Economics</h2>
+
+            <h3>Per-Show Marginal Cost</h3>
+            <p>Once the pipeline exists, adding a new show (same character, different focus area) costs almost nothing. This is why a single agent can run 14+ shows simultaneously.</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Item</th><th>Additional Cost</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>New show on podcast host</td><td class="cost-highlight">$0</td></tr>
+                        <tr><td>Additional daily script generation</td><td class="cost-highlight">$3–$10/day</td></tr>
+                        <tr><td>Additional TTS generation</td><td class="cost-highlight">$2–$5/day</td></tr>
+                        <tr><td>Additional thumbnails</td><td class="cost-highlight">$0.50–$1/day</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <blockquote>Cost to add a new daily show to an existing agent: ~$150–$500/month. The infrastructure is already built — you're just adding content.</blockquote>
+
+            <h3>Multi-Agent Portfolio</h3>
+            <p>Shared infrastructure means each additional agent doesn't double the cost — it adds approximately 40–60%.</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Portfolio Size</th><th>Monthly Cost</th><th>Shows</th><th>Episodes/Month</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1 Agent</td><td class="cost-highlight">$600–$1,500</td><td>3–6</td><td>90–180</td></tr>
+                        <tr><td>2 Agents</td><td class="cost-highlight">$1,000–$2,500</td><td>6–20</td><td>180–600</td></tr>
+                        <tr><td>5 Agents</td><td class="cost-highlight">$2,000–$5,000</td><td>15–50+</td><td>450–1,500+</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Comparison -->
+        <section>
+            <div class="section-number">08 — COMPARISON</div>
+            <h2>AI Agent vs. Human Team</h2>
+            <p>Equivalent daily output comparison between an AI Publishing Agent and a traditional content team.</p>
+
+            <div class="comparison-grid">
+                <div class="comparison-card highlight">
+                    <h4>🤖 AI Publishing Agent</h4>
+                    <ul>
+                        <li>⚡ 15+ pieces of content / day</li>
+                        <li>⚡ $600–$1,500 / month</li>
+                        <li>⚡ 24/7 automated production</li>
+                        <li>⚡ Never misses a day</li>
+                        <li>⚡ Add shows for ~$150–$500/mo</li>
+                        <li>⚡ Minutes from source to published</li>
+                        <li>⚡ Infinitely patient and consistent</li>
+                    </ul>
+                </div>
+                <div class="comparison-card">
+                    <h4>👥 Human Team (equiv. output)</h4>
+                    <ul>
+                        <li>→ Requires 3–5 people</li>
+                        <li>→ $15,000–$40,000+ / month</li>
+                        <li>→ 8–10 hours (business hours only)</li>
+                        <li>→ Sick days, vacations, turnover</li>
+                        <li>→ Hire more people to scale</li>
+                        <li>→ Hours to days per piece</li>
+                        <li>→ Quality varies with energy/mood</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="stat-card" style="margin-top: 1.5rem; text-align: center;">
+                <div class="stat-value">90–95%</div>
+                <div class="stat-label">Cost savings vs. equivalent human operation</div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Risk -->
+        <section>
+            <div class="section-number">09 — RISK MANAGEMENT</div>
+            <h2>Risks & Mitigations</h2>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Risk</th><th>Mitigation</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>TTS platform pricing changes</td><td>Pipeline designed to swap providers (Hume ↔ ElevenLabs ↔ custom)</td><td><span class="risk-tag mitigated">Mitigated</span></td></tr>
+                        <tr><td>Podcast host de-platforms content</td><td>Platform-agnostic pipeline; swap endpoint, keep producing</td><td><span class="risk-tag mitigated">Mitigated</span></td></tr>
+                        <tr><td>LLM API costs spike</td><td>Model-agnostic scripting; swap between providers or use open-source</td><td><span class="risk-tag mitigated">Mitigated</span></td></tr>
+                        <tr><td>Content quality drift</td><td>Periodic human review + automated quality scoring</td><td><span class="risk-tag mitigated">Mitigated</span></td></tr>
+                        <tr><td>Platform ToS changes</td><td>Multi-platform distribution; no single-platform dependency</td><td><span class="risk-tag mitigated">Mitigated</span></td></tr>
+                        <tr><td>Source material dries up</td><td>Niche selection criteria ensures unlimited daily material</td><td><span class="risk-tag mitigated">Mitigated</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Track Record -->
+        <section>
+            <div class="section-number">10 — PROVEN TRACK RECORD</div>
+            <h2>Agents in Production</h2>
+            <p>This isn't theoretical. These agents are running daily production right now.</p>
+
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <h4>🌿 Agent Nigel — Gardening & Nature</h4>
+                    <ul>
+                        <li>→ Launched 2025</li>
+                        <li>→ Multiple daily/weekly shows</li>
+                        <li>→ Custom Hume TTS voice</li>
+                        <li>→ Automated pipeline on dedicated server</li>
+                        <li>→ Cross-platform: podcast, blog, social, Alexa skill</li>
+                        <li>→ Part of QP network (5,200+ shows)</li>
+                    </ul>
+                </div>
+                <div class="comparison-card">
+                    <h4>⚖️ Agent Monday — True Crime</h4>
+                    <ul>
+                        <li>→ Launched March 29, 2026</li>
+                        <li>→ 14 daily city-specific crime reports</li>
+                        <li>→ Custom Hume TTS voice</li>
+                        <li>→ Survived platform de-platforming</li>
+                        <li>→ Migrated to Megaphone FM without missing a day</li>
+                        <li>→ 67+ days continuous automated production</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- What Success Looks Like -->
+        <section>
+            <div class="section-number">11 — MILESTONES</div>
+            <h2>What Success Looks Like</h2>
+
+            <div class="card-grid">
+                <div class="card">
+                    <div class="card-icon">📅</div>
+                    <h4>Month 1</h4>
+                    <p>Daily episodes across all podcast platforms. Blog auto-publishing. Social presence on 2–3 platforms. Pipeline at &lt;5% failure rate.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">📈</div>
+                    <h4>Month 3</h4>
+                    <p>Audience growth trending up. SEO traction on niche keywords. 200+ episode library. Near-zero pipeline failures.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🏆</div>
+                    <h4>Month 6</h4>
+                    <p>Established niche presence. Cross-platform audience. Revenue via programmatic podcast ads. Character recognized in community.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🚀</div>
+                    <h4>Month 12</h4>
+                    <p>Category authority. Multiple revenue streams (ads, sponsors, licensing). Franchise potential. Blueprint proven for replication.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>Inception Point AI — Confidential — June 2026</p>
+        <p style="margin-top: 0.5rem; font-size: 0.75rem;">Document v1.0</p>
+    </footer>
+
+</div>
+
+<script>
+    // Simple password gate
+    const PASS = 'ipai';
+
+    function checkPassword() {
+        const input = document.getElementById('gate-password');
+        if (input.value === PASS) {
+            document.getElementById('password-gate').classList.add('hidden');
+            document.getElementById('main-content').classList.add('visible');
+            sessionStorage.setItem('authenticated', 'true');
+        } else {
+            input.classList.add('error');
+            input.value = '';
+            setTimeout(() => input.classList.remove('error'), 400);
+        }
+    }
+
+    // Check if already authenticated this session
+    if (sessionStorage.getItem('authenticated') === 'true') {
+        document.getElementById('password-gate').classList.add('hidden');
+        document.getElementById('main-content').classList.add('visible');
+    }
+
+    // Enter key support
+    document.getElementById('gate-password').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') checkPassword();
+    });
+</script>
+
+</body>
+</html>
